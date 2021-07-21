@@ -1,0 +1,15 @@
+.Productos {
+	width: 100%;
+	height: auto;
+	text-align: center;
+}
+
+.Productos__img {
+	width: 100%;
+	height: auto;
+}
+
+.Productos__img > img {
+	width: 100%;
+	height: 100%;
+}
