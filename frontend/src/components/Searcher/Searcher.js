@@ -60,7 +60,7 @@ const Searcher = ({ placeholder, productos }) => {
                   <p>{item.name}</p>
                   <p>{item.substancia}</p>
                   <p>{item.presentacion}</p>
-                  <p>{item.precio}</p>
+                  <p>$ <strong>{item.precio}.00</strong> MXN</p>
                 </div>
               </div>
             )) 

@@ -1,8 +1,10 @@
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
+import { reduxForm, Field, reset } from 'redux-form'
 
+import FileInput from '../FileInput/FileInput'
 import './Form.css'
 
-const Form = () => {
+const Form = ({ handleSubmit, data, succeeded, processing, dispatch, form }) => {
 
   const [ capturador, setCapturador ] = useState('')
   const [ files, setFiles ] = useState([]);
@@ -10,18 +12,21 @@ const Form = () => {
   const handleSelect = ({ target }) => 
     (target.value !== '') ? setCapturador(target.value) : setCapturador('')
 
-  const handleFiles = ({ target }) => setFiles(target.files)
-  
+  useEffect(() => {
+    if (succeeded) {
+      dispatch(reset(form))
+    }
+  })
 
   return(
-    <form className="form">
-      <h3>¡Cotiza tu receta en linea!</h3>
+    <form onSubmit={ handleSubmit } className="form">
+      <h3>{ data !== '' ? data : '¡Cotiza tu receta en linea!' }</h3>
       <h5>Nombre:</h5>
-      <input type="text" />
+      <Field component='input' name="name" type="text" />
       <h5>Correo:</h5>
-      <input type="mail" />
+      <Field component='input' name="mail" type="mail" />
       <h5>Teléfono:</h5>
-      <input type="text" />
+      <Field component='input' name="phone" type="text" />
       <div className="form__selected">
         <input type="radio" name="receta" value="texto" onChange={ handleSelect } /> Capturar Receta
         <input type="radio" name="receta" value="imagen" onChange={ handleSelect }/> Subir imagen
@@ -29,7 +34,7 @@ const Form = () => {
       {(capturador === 'texto') && 
         <div className="form__text">
           <h5>Captura tu receta:</h5>
-          <textarea></textarea>
+          <Field component='textarea' name="message" />
         </div>}
       {(capturador === 'imagen') && 
         <div className="form__files">
@@ -41,16 +46,20 @@ const Form = () => {
               'or drag and drop files here'
             }
           </span>
-          <input 
-            className="file-input" 
+          <Field 
+            setFiles={ setFiles }
+            component={FileInput}
+            name="files"
             type="file" 
-            multiple
-            onChange={ handleFiles }
           />
         </div>}
-      <button className="submit" type="submit">Enviar</button>
+      <button className="submit" type="submit" disabled={ processing ? true : false }>
+        { processing ? '...Enviando' : 'Enviar' }
+      </button>
     </form>
   )
 }
 
-export default Form
+export default reduxForm({
+  form: 'contact', 
+})(Form) 
