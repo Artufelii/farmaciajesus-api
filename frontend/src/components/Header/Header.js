@@ -1,5 +1,7 @@
 import React from "react"
 import { Link } from 'react-router-dom'
+import  { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBars } from '@fortawesome/free-solid-svg-icons'
 
 import './Header.css' 
 import Logo from '../../Assets/Logo_Oficial-removebg-preview.png'
@@ -15,9 +17,7 @@ const Header = ({ productos }) => {
       </div>
       <Searcher productos={productos} placeholder="Que estas buscando?"/>
       <ul className='header__nav'>
-        <li><Link to="/medicina">Medicina</Link></li>
-        <li><Link to="/rebotica">Rebotica</Link></li>
-        <li><Link to="/higiene">Higiene</Link></li>
+        <li><Link to="/catalogo">Catalogo  <FontAwesomeIcon icon={ faBars } /></Link></li>
       </ul>
     </nav>
   )

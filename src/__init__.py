@@ -8,8 +8,10 @@ def create_app():
 
     from .routes import medicina
     from .routes import client
+    from .routes import classes
 
     app.register_blueprint(medicina.bp)
     app.register_blueprint(client.bp)
+    app.register_blueprint(classes.bp)
 
     return app

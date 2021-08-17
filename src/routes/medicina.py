@@ -21,7 +21,7 @@ def medicina():
         api_secret=config('API_SECRET')
     )
 
-    db, cliente = get_db()
+    db, cliente, clases = get_db()
 
     if request.method == 'POST':
         img = request.files['file']
@@ -34,7 +34,8 @@ def medicina():
             'marca': request.form['marca'],
             'substancia': request.form['substancia'],
             'categoria': request.form['categoria'],
-            'presentacion': request.form['presentacion']
+            'presentacion': request.form['presentacion'],
+            'tipo': request.form['tipo']
         })
         return jsonify({'message': 'Medicamento Registrado'})
 
@@ -49,14 +50,15 @@ def medicina():
             'marca': doc['marca'],
             'substancia': doc['substancia'],
             'categoria': doc['categoria'],
-            'presentacion': doc['presentacion']
+            'presentacion': doc['presentacion'],
+            'tipo': doc['tipo']
         })
     return jsonify(medicinas)
 
 @bp.route('/medicinas/<id>', methods=['GET', 'PUT', 'DELETE'])
 @cross_origin()
 def getMedicina(id):
-    db, cliente = get_db()
+    db, cliente, clases = get_db()
 
     if request.method == 'DELETE':
         db.find_one_and_delete({'_id': ObjectId(id)})
@@ -70,7 +72,8 @@ def getMedicina(id):
             'marca': request.form['marca'],
             'substancia': request.form['substancia'],
             'categoria': request.form['categoria'],
-            'presentacion': request.form['presentacion']
+            'presentacion': request.form['presentacion'],
+            'tipo': request.form['tipo']
         }})
 
         return jsonify({'message': 'Medicamento actualizado'})
@@ -86,31 +89,7 @@ def getMedicina(id):
         'marca': response['marca'],
         'substancia': response['substancia'],
         'categoria': response['categoria'],
-        'presentacion': response['presentacion']
+        'presentacion': response['presentacion'],
+        'tipo': response['tipo']
     })
 
-@bp.route('/medicina/<int:page>', methods=['GET'])
-@cross_origin()
-def paginacion(page):
-    db, cliente = get_db()
-    perPage = 2
-    pagina = page or 1
-    skip = perPage * pagina - perPage
-
-    response = db.find().skip(skip).limit(perPage)
-
-    medicinas = []
-    for doc in response:
-        medicinas.append({
-            '_id': str(ObjectId(doc['_id'])),
-            'image': doc['image'],
-            'codigo': doc['codigo'],
-            'name': doc['name'],
-            'precio': doc['precio'],
-            'marca': doc['marca'],
-            'substancia': doc['substancia'],
-            'categoria': doc['categoria'],
-            'presentacion': doc['presentacion']
-        })
-
-    return jsonify(medicinas)

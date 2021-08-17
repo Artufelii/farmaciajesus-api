@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react'
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom'
+import { BrowserRouter as Router, Switch, Route  } from 'react-router-dom'
 
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import Main from './components/Main/Main'
 import Farmacia from './components/Farmacia/Farmacia'
+import Producto from './components/Producto/Producto'
 import axios from './components/axios'
 
 const App = () => {
 
   const [ productos, setProductos ] = useState([])
-  const [ count, setCount ] = useState(0)
+  const [ clases, setClases ] = useState([])
 
   useEffect(() => {
     const getProductos = async () => {
@@ -20,58 +21,61 @@ const App = () => {
           url: '/medicinas',
         })
         setProductos(data)
-        setCount(Math.ceil(data.length / 2))
+      } catch (e) {
+        console.error(e)
+      }
+    }
+
+    const getClases = async () => {
+      try {
+        const { data } = await axios({
+          method: 'GET',
+          url: '/clases'
+        })
+        setClases(data)
       } catch (e) {
         console.error(e)
       }
     }
 
     getProductos()
-  }, [setCount, setProductos])
+    getClases()
+  }, [setProductos, setClases])
 
-  const filterMedicina = (objeto) => {
-    const categoria = objeto.categoria.toLowerCase()
-    return (
-      categoria.indexOf('antibiotico') !== -1 ||
-      categoria.indexOf('analgesico') !== -1 
-    )
-  }
+  const medicamentos = productos.filter((objeto) => {
+    const tipo = objeto.tipo.toLowerCase()
 
-  const filterHigiene = (objeto) => {
-    const categoria = objeto.categoria.toLowerCase()
+    return tipo.indexOf('medicamento') !== -1
+  })
 
-    return (
-      categoria.indexOf('shampoo') !== -1 ||
-      categoria.indexOf('salud') !== -1 ||
-      categoria.indexOf('Higiene') !== -1 
-    )
-  }
+  const higiene = productos.filter((objeto) => {
+    const tipo = objeto.tipo.toLowerCase()
 
-  const filterRebotica = (objeto) => {
-    const categoria = objeto.categoria.toLowerCase()
+    return tipo.indexOf('higiene') !== -1
+  })
 
-    return categoria.indexOf('rebotica') !== -1
-  }
+  const rebotica = productos.filter((objeto) => {
+    const tipo = objeto.tipo.toLowerCase()
 
-  const medicamentos = productos.filter(filterMedicina)
-  const higiene = productos.filter(filterHigiene)
-  const rebotica = productos.filter(filterRebotica)
+    return tipo.indexOf('rebotica') !== -1
+  })
 
   return (
     <Router>
       <Header productos={productos} />
       <Switch>
-        <Route path="/higiene">
-          <Farmacia count = { count } productos={ higiene } />
+        <Route path='/catalogo/:id'>
+          <Producto />
         </Route>
-        <Route path="/rebotica">
-          <Farmacia count = { count } productos={ rebotica } />
-        </Route>
-        <Route path="/medicina">
-          <Farmacia count = { count } productos={ medicamentos } />
+        <Route path="/catalogo">
+          <Farmacia clases={ clases } productos={ productos } />
         </Route>
         <Route path="/">
-          <Main productos={productos} />
+          <Main 
+            medicamentos={ medicamentos }
+            higiene={ higiene }
+            rebotica={ rebotica }
+          />
         </Route>
       </Switch>
       <Footer />

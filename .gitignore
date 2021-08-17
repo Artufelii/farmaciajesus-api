@@ -1,0 +1,6 @@
+#ignore python cache, dependencies and Enviroment Variables
+
+/venv
+/src/__pycache__
+/src/routes/__pycache__
+/src/.env

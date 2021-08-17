@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 
 import Carousel from '../Carousel/Corousel'
 import Products from '../Products/Products'
@@ -6,7 +6,7 @@ import Form from '../Form/Form'
 import axios from '../axios'
 import './Main.css' 
 
-const Main = ({ productos }) => {
+const Main = ({ medicamentos, rebotica, higiene }) => {
 
   const [data, setData] = useState('')
   const [ succeeded, setSucceeded ] = useState(false)
@@ -45,7 +45,12 @@ const Main = ({ productos }) => {
       setSucceeded(false)
       setData('')
     }, 10000)
+
   }
+
+  useEffect(() => {
+    document.title = 'Farmacia Jesus | Los Mejores Medicamentos al Mejor Precio'
+  })
 
 
   return(
@@ -59,15 +64,15 @@ const Main = ({ productos }) => {
       </div>
       <h2>¡Las mejores ofertas!</h2>
       <div className="main__productos">
-        <Products productos= {productos} />
+        <Products productos= { medicamentos } />
       </div>
       <h2>¡Lo mejor para tu Salud!</h2>
       <div className="main__productos">
-        <Products productos= {productos} />
+        <Products productos= { higiene } />
       </div>
       <h2>¡Lo que siempre deberías llevar contigo!</h2>
       <div className="main__productos">
-        <Products productos= {productos} />
+        <Products productos= { rebotica } />
       </div>
       <Form 
         data={ data } 

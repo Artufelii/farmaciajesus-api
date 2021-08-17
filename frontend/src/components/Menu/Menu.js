@@ -4,7 +4,7 @@ import { faPlusCircle, faMinusCircle } from '@fortawesome/free-solid-svg-icons'
 
 import './Menu.css'
 
-const Menu = ({ handleClass }) => {
+const Menu = ({ handleClass, clases }) => {
 
   const [mostrar, setMostrar] = useState('');
   
@@ -28,8 +28,9 @@ const Menu = ({ handleClass }) => {
       <div className="Menu__listas" hidden={ mostrar !== 'categoria' && true }>
         <ul>
           <li onClick={handleClass}>Todo</li>
-          <li onClick={handleClass}>Analgesico</li>
-          <li onClick={handleClass}>Antibiotico</li>
+          {clases.map((item) => (
+            <li onClick={handleClass} key={ item._id }>{ item.clase }</li>
+          ))}
         </ul>
       </div>
       <button className="Menu__filtros" onClick={() => handleClick('marca')}>

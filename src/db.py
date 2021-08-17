@@ -13,5 +13,6 @@ def get_db():
 
     g.db = mongo.db.medicinas
     g.cliente = mongo.db.cliente
+    g.clases = mongo.db.clases
 
-    return g.db, g.cliente
+    return g.db, g.cliente, g.clases

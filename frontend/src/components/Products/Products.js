@@ -1,4 +1,5 @@
 import React from "react"
+import { Link } from "react-router-dom"
 import Carousel from 'react-multi-carousel'
 import 'react-multi-carousel/lib/styles.css'
 
@@ -36,8 +37,9 @@ const Products = ({ productos }) => {
       { productos.map((item) => (
          <div className="carousel__item" key={item._id}>
            <img src={ item.image } alt={ item.name }  />
-           <p>{ item.substancia }</p>
-           <p>$ { item.precio }.00 MXN</p>
+           <h3>{ item.substancia } {item.presentacion}</h3>
+           <h4>$ { item.precio }.00 MXN</h4>
+           <button><Link to = { `/catalogo/${item._id}` }>Más Información</Link></button>
          </div>
       ))}
     </Carousel>

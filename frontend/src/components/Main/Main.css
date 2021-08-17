@@ -9,10 +9,10 @@
 .main__carousel {
 	position: relative;
 	top:75px;
-	width: 80%;
+	width: 100%;
 	height: auto;
-	padding: 50px;
-	margin: 0 auto;
+	/*padding: 50px;*/
+	margin: 0 auto 150px auto;
 }
 
 .main__productos {

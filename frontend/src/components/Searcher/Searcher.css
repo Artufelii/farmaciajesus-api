@@ -23,13 +23,18 @@
 }
 
 .searcher__result {
-	position: relative;
-	top: 191px;
-	width: 100%;
+	position: absolute;
+	top: 65px;
+	width: 32%;
 	height: 300px;
 	background-color: #fff;
 	padding: 20px;
 	overflow-y: auto;
+}
+
+.searcher__result > a {
+	text-decoration: none;
+	color: #000;	
 }
 
 .result {

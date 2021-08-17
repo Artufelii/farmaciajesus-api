@@ -5,7 +5,6 @@ import Pagination from '@material-ui/lab/Pagination'
 import Menu from '../Menu/Menu'
 import Productos from '../Productos/Productos'
 import Paginacion from '../Paginacion/Paginacion'
-import axios from '../axios'
 import './Farmacia.css'
 
 const useStyles = makeStyles((theme) => ({
@@ -16,53 +15,122 @@ const useStyles = makeStyles((theme) => ({
   },
 })) 
 
-const Farmacia = ({productos, count}) => {
+const Farmacia = ({ productos, clases }) => {
 
+  const perPage = 10
   const classes = useStyles()
-  const [ filtro, setFiltro ] = useState(productos)
-  const [page, setPage] = useState(1)
-
-  useEffect(() => {
-    const getPage = async () => {
-      try {
-        const { data } = await axios({
-          method: 'GET',
-          url: `/medicina/${page}`
-        })
-        setFiltro(data)
-      } catch (e) {
-        console.error(e)
-      }
-    }
-      getPage()
-  }, [page, setFiltro])
+  const [ page, setPage ] = useState(1)
+  const [ filtro, setFiltro ] = useState(productos.slice((page-1)*perPage, page * perPage))
+  const count = Math.ceil(productos.length / perPage)
 
   const handleClass = ({ target }) => {
     if (target.innerHTML === 'Todo') {
-      return setFiltro(productos)
+      return setFiltro(productos.slice((1-1)*perPage, 1 * perPage))
     }
 
-    setFiltro(productos.filter((item) => {
-      return item.categoria.toLowerCase() === target.innerHTML.toLowerCase()
-    }))
+    const clase = productos.filter((item) => {
+          return item.categoria.toLowerCase() === target.innerHTML.toLowerCase()
+        }).slice((page-1)*perPage, page * perPage)
+
+    setFiltro(clase)
   }
 
   const handleChange = (event, value) => {
     setPage(value)
+    setFiltro(productos.slice((value-1)*perPage, value*perPage))
   }
+
+  const handleOrder = ({ target }) => {
+    switch (target.value) {
+      case 'nombre A-Z':
+        setFiltro(productos.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1
+          }
+
+          if (a.name < b.name) {
+            return -1
+          }
+
+          return 0
+          
+        }).slice((page-1)*perPage, page * perPage))
+        break;
+
+      case 'nombre Z-A':
+        setFiltro(productos.sort((a, b) => {
+          if (a.name > b.name) {
+            return -1
+          }
+
+          if (a.name < b.name) {
+            return 1
+          }
+
+          return 0
+          
+        }).slice((page-1)*perPage, page * perPage))
+        break;
+
+      case 'substancia A-Z':
+        setFiltro(productos.sort((a, b) => {
+          if (a.substancia > b.substancia) {
+            return 1
+          }
+
+          if (a.substancia < b.substancia) {
+            return -1
+          }
+
+          return 0
+          
+        }).slice((page-1)*perPage, page * perPage))
+        break;
+
+      case 'substancia Z-A':
+        setFiltro(productos.sort((a, b) => {
+          if (a.substancia > b.substancia) {
+            return -1
+          }
+
+          if (a.substancia < b.substancia) {
+            return 1
+          }
+
+          return 0
+          
+        }).slice((page-1)*perPage, page * perPage))
+        break;
+      
+      default:
+        
+    }
+  }
+
+  useEffect(() => {
+    document.title = 'Farmacia Jesus | Encuentra Lo Que Estas Buscando'
+  }, [])
+
+
 
   return (
     <div className="Farmacia">
       <div className="Farmacia__menu">
-        <Menu handleClass = { handleClass }/>
+        <Menu handleClass = { handleClass } clases={ clases } productos={productos}/>
       </div>
       <div className="Farmacia__select">
-        <Paginacion count={count} page={page} handleChange={handleChange} />
+        <Paginacion 
+          count={count} 
+          page={page} 
+          handleOrder={handleOrder} 
+          handleChange={handleChange} 
+        />
       </div>
       <div className="Farmacia__producto">
         {filtro.map((item) => (
           <Productos
             key = { item._id }
+            id = { item._id }
             image = { item.image }
             name = { item.name }
             presentacion = { item.presentacion }

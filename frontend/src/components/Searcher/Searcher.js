@@ -1,6 +1,7 @@
 import React, { useState } from "react"
 import  { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
+import { Link } from "react-router-dom"
 
 import './Searcher.css' 
 
@@ -22,12 +23,14 @@ const Searcher = ({ placeholder, productos }) => {
       let categoria = objeto.categoria.toLowerCase()
       let marca = objeto.marca.toLowerCase()
       let substancia = objeto.substancia.toLowerCase()
+      let codigo = objeto.codigo
 
       return (
         nombre.indexOf(texto) !== -1 || 
         categoria.indexOf(texto) !== -1 || 
         marca.indexOf(texto) !== -1 || 
-        substancia.indexOf(texto) !== -1 
+        substancia.indexOf(texto) !== -1 ||
+        codigo.indexOf(texto) !== -1 
       ) 
 
     }
@@ -37,7 +40,9 @@ const Searcher = ({ placeholder, productos }) => {
   }
 
   const handleReset = () => {
-    setSearch([])
+    setTimeout(() => {
+      setSearch([])
+    }, 100)
   }
 
   return(
@@ -52,17 +57,19 @@ const Searcher = ({ placeholder, productos }) => {
       {search.length !== 0 &&
         <div className="searcher__result">
           {search.map((item) => (
-              <div className="result" key={item._id}>
-                <div className="result__img">
-                  <img src={item.image} alt={item.name} />
+              <Link to = { `/catalogo/${item._id}` } key={item._id}>
+                <div className="result" >
+                  <div className="result__img">
+                    <img src={item.image} alt={item.name} />
+                  </div>
+                  <div className="result__info">
+                    <p>{item.name}</p>
+                    <p>{item.substancia}</p>
+                    <p>{item.presentacion}</p>
+                    <p>$ <strong>{item.precio}.00</strong> MXN</p>
+                  </div>
                 </div>
-                <div className="result__info">
-                  <p>{item.name}</p>
-                  <p>{item.substancia}</p>
-                  <p>{item.presentacion}</p>
-                  <p>$ <strong>{item.precio}.00</strong> MXN</p>
-                </div>
-              </div>
+              </Link>
             )) 
           }
         </div>
