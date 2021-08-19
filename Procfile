@@ -1,1 +1,1 @@
-web: gunicorn api:create_app 
+web: gunicorn api.__init__.py 
