@@ -1,7 +1,7 @@
 from flask import (Flask)
 from flask_cors import CORS
 
-def create_app():
+def create_app(ar1, arg2):
     app = Flask(__name__)
 
     CORS(app)
