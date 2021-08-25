@@ -20,7 +20,7 @@ def cotizacion():
         api_secret=config('API_SECRET')
     )
 
-    db, cliente, clases = get_db()
+    db, cliente, clases, marcas = get_db()
 
     if request.method == 'POST':
         if len(request.files) != 0 :

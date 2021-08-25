@@ -21,7 +21,7 @@ def medicina():
         api_secret=config('API_SECRET')
     )
 
-    db, cliente, clases = get_db()
+    db, cliente, clases, marcas = get_db()
 
     if request.method == 'POST':
         img = request.files['file']
@@ -58,7 +58,7 @@ def medicina():
 @bp.route('/medicinas/<id>', methods=['GET', 'PUT', 'DELETE'])
 @cross_origin()
 def getMedicina(id):
-    db, cliente, clases = get_db()
+    db, cliente, clases, marcas = get_db()
 
     if request.method == 'DELETE':
         db.find_one_and_delete({'_id': ObjectId(id)})

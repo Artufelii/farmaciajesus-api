@@ -10,7 +10,7 @@ bp = Blueprint('clases', __name__)
 @cross_origin()
 def clases():
 
-    db, clientes, clases = get_db()
+    db, clientes, clases, marcas = get_db()
 
     if request.method == 'POST':
 
@@ -25,6 +25,29 @@ def clases():
         classes.append({
             '_id': str(ObjectId(doc['_id'])),
             'clase': doc['clase']
+        })
+
+    return jsonify(classes)
+
+@bp.route('/marcas', methods=['GET', 'POST'])
+@cross_origin()
+def clases():
+
+    db, clientes, clases, marcas = get_db()
+
+    if request.method == 'POST':
+
+        marcas.insert({
+            'marca': request.json['clase']
+        })
+
+        return jsonify({ 'message': 'Nueva clase creada' })
+
+    marcas = []
+    for doc in marcas.find():
+        classes.append({
+            '_id': str(ObjectId(doc['_id'])),
+            'marca': doc['marca']
         })
 
     return jsonify(classes)
