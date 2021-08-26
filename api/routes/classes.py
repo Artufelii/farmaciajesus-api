@@ -31,23 +31,23 @@ def clases():
 
 @bp.route('/marcas', methods=['GET', 'POST'])
 @cross_origin()
-def clases():
+def marcas():
 
     db, clientes, clases, marcas = get_db()
 
     if request.method == 'POST':
 
         marcas.insert({
-            'marca': request.json['clase']
+            'marca': request.json['marca']
         })
 
-        return jsonify({ 'message': 'Nueva clase creada' })
+        return jsonify({ 'message': 'Nueva marca creada' })
 
-    marcas = []
+    brands = []
     for doc in marcas.find():
-        classes.append({
+        brands.append({
             '_id': str(ObjectId(doc['_id'])),
             'marca': doc['marca']
         })
 
-    return jsonify(classes)
+    return jsonify(brands)
