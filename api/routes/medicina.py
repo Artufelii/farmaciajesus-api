@@ -24,6 +24,19 @@ def medicina():
     db, cliente, clases, marcas = get_db()
 
     if request.method == 'POST':
+        validate_marca = marcas.find_one({'marca': request.form.get('marca') })
+        validate_categoria = clases.find_one({'clase': request.form.get('categoria') })
+
+        if validate_marca is None:
+            marcas.insert({
+                'marca': request.form.get('marca')
+            })
+
+        if validate_categoria is None:
+            clases.insert({
+                'clase': request.form.get('categoria')
+            })
+
         img = request.files['file']
         upload_result = cloudinary.uploader.upload(img)
         db.insert({
