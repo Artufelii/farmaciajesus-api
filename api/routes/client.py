@@ -23,21 +23,39 @@ def cotizacion():
     db, cliente, clases, marcas = get_db()
 
     if request.method == 'POST':
+
         if len(request.files) != 0 :
-            img = request.files['files']
-            upload_result = cloudinary.uploader.upload(img)
-            cliente.insert({
-                'image': upload_result['secure_url'],
-                'name': request.form['name'],
-                'mail': request.form['mail'],
-                'phone':request.form['phone'],
-                'message': '',
-            })
+            if len(request.files) == 1:
+                file0 = request.files['file0']
+                upload_result_file0 = cloudinary.uploader.upload(file0)
+                cliente.insert({
+                    'image0': upload_result_file0['secure_url'],
+                    'image1': '',
+                    'name': request.form['name'],
+                    'mail': request.form['mail'],
+                    'phone':request.form['phone'],
+                    'message': request.form['message'],
+                })
+
+            if len(request.files) == 2:
+                file0 = request.files['file0']
+                file1 = request.files['file1']
+                upload_result_file0 = cloudinary.uploader.upload(file0)
+                upload_result_file1 = cloudinary.uploader.upload(file1)
+                cliente.insert({
+                    'image0': upload_result_file0['secure_url'],
+                    'image1': upload_result_file1['secure_url'],
+                    'name': request.form['name'],
+                    'mail': request.form['mail'],
+                    'phone':request.form['phone'],
+                    'message': request.form['message'],
+                })
 
             return jsonify({ 'message': 'Gracias por su mensaje' })
 
         cliente.insert({
-            'image': '',
+            'image0': '',
+            'image1': '',
             'name': request.form['name'],
             'mail': request.form['mail'],
             'phone':request.form['phone'],
@@ -50,7 +68,8 @@ def cotizacion():
     for doc in cliente.find():
         response.append({
             '_id': str(ObjectId(doc['_id'])),
-            'image': doc['image'],
+            'image0': doc['image0'],
+            'image1': doc['image1'],
             'name': doc['name'],
             'mail': doc['mail'],
             'phone':doc['phone'],
