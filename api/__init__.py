@@ -1,4 +1,4 @@
-from flask import (Flask)
+from flask import (Flask, render_template)
 from flask_cors import CORS
 
 def create_app():
@@ -13,5 +13,9 @@ def create_app():
     app.register_blueprint(medicina.bp)
     app.register_blueprint(client.bp)
     app.register_blueprint(classes.bp)
+
+    @app.route('/', methods=['GET'])
+    def home():
+        return render_template('index.html')
 
     return app

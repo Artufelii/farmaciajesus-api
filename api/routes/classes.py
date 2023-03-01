@@ -6,7 +6,7 @@ from ..db import get_db
 
 bp = Blueprint('clases', __name__)
 
-@bp.route('/clases', methods=['GET', 'POST'])
+@bp.route('/api/clases', methods=['GET', 'POST'])
 @cross_origin()
 def clases():
 
@@ -29,7 +29,7 @@ def clases():
 
     return jsonify(classes)
 
-@bp.route('/marcas', methods=['GET', 'POST'])
+@bp.route('/api/marcas', methods=['GET', 'POST'])
 @cross_origin()
 def marcas():
 

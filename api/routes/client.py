@@ -10,7 +10,7 @@ from ..db import get_db
 
 bp = Blueprint('cliente', __name__)
 
-@bp.route('/cliente', methods=['GET', 'POST'])
+@bp.route('/api/cliente', methods=['GET', 'POST'])
 @cross_origin()
 def cotizacion():
 

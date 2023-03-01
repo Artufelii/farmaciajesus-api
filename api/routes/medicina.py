@@ -11,7 +11,7 @@ from ..db import get_db
 bp = Blueprint('medicina', __name__)
 
 
-@bp.route('/medicinas', methods=['GET', 'POST'])
+@bp.route('/api/medicinas', methods=['GET', 'POST'])
 @cross_origin()
 def medicina():
 
@@ -68,7 +68,7 @@ def medicina():
         })
     return jsonify(medicinas)
 
-@bp.route('/medicinas/<id>', methods=['GET', 'PUT', 'DELETE'])
+@bp.route('/api/medicinas/<id>', methods=['GET', 'PUT', 'DELETE'])
 @cross_origin()
 def getMedicina(id):
     db, cliente, clases, marcas = get_db()
