@@ -1,0 +1,11 @@
+#ignore python cache, dependencies and Enviroment Variables
+
+/venv
+/__pycache__/
+/api/__pycache__/
+/api/routes/__pycache__/
+/api/.env
+/api/client/
+/frontend/node_modules/
+/frontend/dist/
+.env
