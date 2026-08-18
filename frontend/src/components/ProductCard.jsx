@@ -16,7 +16,9 @@ export default function ProductCard({ product }) {
         <p className="card__presentacion">{product.presentacion}</p>
         <p className="card__substancia">{product.substancia}</p>
         <div className="card__footer">
-          <span className="card__precio">S/ {product.precio}</span>
+          <span className="card__precio">
+            {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(product.precio)}
+          </span>
           <span className="card__tipo">{product.tipo}</span>
         </div>
       </div>

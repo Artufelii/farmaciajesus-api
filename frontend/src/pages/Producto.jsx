@@ -53,7 +53,9 @@ export default function Producto() {
         <div className="detalle__info">
           <h1 className="detalle__name">{product.name}</h1>
           <p className="detalle__marca">Marca: {product.marca}</p>
-          <p className="detalle__precio">S/ {product.precio}</p>
+          <p className="detalle__precio">
+            {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(product.precio)}
+          </p>
           <dl className="detalle__datos">
             <dt>Código</dt>
             <dd>{product.codigo}</dd>

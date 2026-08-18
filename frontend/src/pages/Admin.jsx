@@ -286,7 +286,9 @@ export default function Admin() {
                       </td>
                       <td>{m.name}</td>
                       <td>{m.codigo}</td>
-                      <td>S/ {m.precio}</td>
+                      <td>
+                        {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(m.precio)}
+                      </td>
                       <td>{m.marca}</td>
                       <td>{m.categoria}</td>
                       <td>{m.tipo}</td>

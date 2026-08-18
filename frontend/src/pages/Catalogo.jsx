@@ -1,106 +1,120 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getMedicinas, getClases, getMarcas } from '../api'
+import FilterMenu from '../components/FilterMenu'
+import Paginacion from '../components/Paginacion'
 import ProductCard from '../components/ProductCard'
+import Modal from '../components/Modal'
 import Spinner from '../components/Spinner'
+import { useWindowSize } from '../hooks/useWindowSize'
 
-export default function Catalogo() {
-  const [medicinas, setMedicinas] = useState([])
-  const [clases, setClases] = useState([])
-  const [marcas, setMarcas] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+const perPage = 10
 
-  const [busqueda, setBusqueda] = useState('')
-  const [tipo, setTipo] = useState('')
-  const [categoria, setCategoria] = useState('')
-  const [marca, setMarca] = useState('')
+export default function Catalogo({ productos = [], clases = [], marcas = [], loading = true }) {
+  const { width } = useWindowSize()
+  const [page, setPage] = useState(1)
+  const [orden, setOrden] = useState('nombre A-Z')
+  const [filtroClase, setFiltroClase] = useState('')
+  const [filtroMarca, setFiltroMarca] = useState('')
+  const [filtroPrecio, setFiltroPrecio] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
 
-  useEffect(() => {
-    Promise.all([getMedicinas(), getClases(), getMarcas()])
-      .then(([med, cls, br]) => {
-        setMedicinas(med)
-        setClases(cls)
-        setMarcas(br)
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [])
-
-  const tipos = useMemo(
-    () => [...new Set(medicinas.map((m) => m.tipo).filter(Boolean))],
-    [medicinas],
-  )
+  const ordenar = (arr) => {
+    const copia = [...arr]
+    if (orden === 'nombre A-Z') copia.sort((a, b) => (a.name > b.name ? 1 : -1))
+    if (orden === 'nombre Z-A') copia.sort((a, b) => (a.name > b.name ? -1 : 1))
+    if (orden === 'substancia A-Z') copia.sort((a, b) => (a.substancia > b.substancia ? 1 : -1))
+    if (orden === 'substancia Z-A') copia.sort((a, b) => (a.substancia > b.substancia ? -1 : 1))
+    return copia
+  }
 
   const filtradas = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
-    return medicinas.filter((m) => {
-      if (q) {
-        const hay = [m.name, m.substancia, m.marca, m.codigo]
-          .filter(Boolean)
-          .some((v) => v.toLowerCase().includes(q))
-        if (!hay) return false
-      }
-      if (tipo && m.tipo !== tipo) return false
-      if (categoria && m.categoria !== categoria) return false
-      if (marca && m.marca !== marca) return false
-      return true
-    })
-  }, [medicinas, busqueda, tipo, categoria, marca])
+    return ordenar(
+      productos.filter((item) => {
+        if (filtroClase && (item.categoria || '') !== filtroClase) return false
+        if (filtroMarca && (item.marca || '') !== filtroMarca) return false
+        if (filtroPrecio === '0-100' && !(parseFloat(item.precio) <= 100)) return false
+        if (
+          filtroPrecio === '100-1000' &&
+          !(parseFloat(item.precio) > 100 && parseFloat(item.precio) <= 1000)
+        )
+          return false
+        return true
+      }),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productos, filtroClase, filtroMarca, filtroPrecio, orden])
+
+  const count = Math.max(Math.ceil(filtradas.length / perPage), 1)
+
+  useEffect(() => {
+    setPage(1)
+  }, [filtroClase, filtroMarca, filtroPrecio])
+
+  useEffect(() => {
+    if (page > count) setPage(1)
+  }, [count, page])
+
+  const paginaActual = useMemo(
+    () => filtradas.slice((page - 1) * perPage, page * perPage),
+    [filtradas, page],
+  )
+
+  useEffect(() => {
+    document.title = 'Farmacia Jesús | Encuentra lo que estás buscando'
+  }, [])
+
+  const handleClass = ({ target }) => {
+    const value = target.dataset?.valor || target.value
+
+    if (value === '0-100') return setFiltroPrecio(filtroPrecio === '0-100' ? '' : '0-100')
+    if (value === '100-1000')
+      return setFiltroPrecio(filtroPrecio === '100-1000' ? '' : '100-1000')
+    if (value === 'Todo') {
+      if (target.dataset?.tipo === 'marca') setFiltroMarca('')
+      else setFiltroClase('')
+      return
+    }
+    if (target.dataset?.tipo === 'marca') return setFiltroMarca(value)
+    return setFiltroClase(value)
+  }
+
+  const handleOrder = ({ target: { value } }) => {
+    setOrden(value)
+    setPage(1)
+  }
+
+  const handleChange = (value) => {
+    setPage(value)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const menu = <FilterMenu clases={clases} marcas={marcas} handleClass={handleClass} />
 
   return (
-    <div className="container section">
-      <h1 className="page-title">Catálogo de productos</h1>
-
-      <div className="filtros">
-        <input
-          type="search"
-          className="filtros__search"
-          placeholder="Buscar por nombre, sustancia, marca o código..."
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
-        <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          <option value="">Todos los tipos</option>
-          {tipos.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-          <option value="">Todas las categorías</option>
-          {clases.map((c) => (
-            <option key={c._id} value={c.clase}>
-              {c.clase}
-            </option>
-          ))}
-        </select>
-        <select value={marca} onChange={(e) => setMarca(e.target.value)}>
-          <option value="">Todas las marcas</option>
-          {marcas.map((m) => (
-            <option key={m._id} value={m.marca}>
-              {m.marca}
-            </option>
-          ))}
-        </select>
+    <div className="catalogo">
+      <div className="catalogo__menu">
+        {width > 560 ? (
+          menu
+        ) : (
+          <button className="catalogo__filtro-btn" onClick={() => setIsOpen(true)}>
+            Filtrar
+          </button>
+        )}
+      </div>
+      <div className="catalogo__tools">
+        <Paginacion count={count} page={page} handleChange={handleChange} handleOrder={handleOrder} />
+      </div>
+      <div className="catalogo__productos">
+        {loading && <Spinner />}
+        {!loading && paginaActual.length === 0 && (
+          <p className="empty">No se encontraron productos.</p>
+        )}
+        {!loading &&
+          paginaActual.map((item) => <ProductCard key={item._id} product={item} />)}
       </div>
 
-      {loading && <Spinner />}
-      {error && <p className="error">{error}</p>}
-      {!loading && !error && (
-        <>
-          <p className="result-count">{filtradas.length} producto(s)</p>
-          {filtradas.length === 0 ? (
-            <p className="empty">No se encontraron productos con los filtros seleccionados.</p>
-          ) : (
-            <div className="grid">
-              {filtradas.map((p) => (
-                <ProductCard key={p._id} product={p} />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        {menu}
+      </Modal>
     </div>
   )
 }
