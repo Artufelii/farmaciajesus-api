@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-
-const formatPrecio = (precio) =>
-  new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(precio)
+import { formatPrecio, getPrecioDescuento } from '../utils/precio'
 
 export default function Searcher({ placeholder = '¿Qué estás buscando?', productos = [] }) {
   const [search, setSearch] = useState([])
@@ -59,7 +57,19 @@ export default function Searcher({ placeholder = '¿Qué estás buscando?', prod
                   <p>{item.substancia}</p>
                   <p>{item.presentacion}</p>
                   <p>
-                    <strong>{formatPrecio(item.precio)}</strong>
+                    <strong>
+                      {(() => {
+                        const d = getPrecioDescuento(item)
+                        return d ? (
+                          <>
+                            <span className="precio__old">{formatPrecio(item.precio)}</span>{' '}
+                            <span className="precio__new">{formatPrecio(d)}</span>
+                          </>
+                        ) : (
+                          formatPrecio(item.precio)
+                        )
+                      })()}
+                    </strong>
                   </p>
                 </div>
               </div>

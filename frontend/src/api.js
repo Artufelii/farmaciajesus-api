@@ -32,6 +32,7 @@ export const getMedicinas = () => request('/api/medicinas')
 export const getMedicina = (id) => request(`/api/medicinas/${id}`)
 export const getClases = () => request('/api/clases')
 export const getMarcas = () => request('/api/marcas')
+export const getMensajes = () => request('/api/cliente', { headers: adminHeaders() })
 
 export async function sendCotizacion({ name, mail, phone, message, image0, image1 }) {
   const body = new FormData()
@@ -80,5 +81,20 @@ export function createMarca(marca) {
     method: 'POST',
     headers: { ...adminHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ marca }),
+  })
+}
+
+export function aplicarDescuento(id, payload) {
+  return request(`/api/medicinas/${id}/descuento`, {
+    method: 'POST',
+    headers: { ...adminHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteMensaje(id) {
+  return request(`/api/cliente/${id}`, {
+    method: 'DELETE',
+    headers: adminHeaders(),
   })
 }

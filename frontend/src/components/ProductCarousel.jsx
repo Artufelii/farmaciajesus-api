@@ -1,9 +1,7 @@
 import 'react-multi-carousel/lib/styles.css'
 import { useNavigate } from 'react-router-dom'
 import Carousel from 'react-multi-carousel'
-
-const formatPrecio = (precio) =>
-  new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(precio)
+import { formatPrecio, getPrecioDescuento } from '../utils/precio'
 
 const responsive = {
   desktop: {
@@ -43,7 +41,19 @@ export default function ProductCarousel({ productos = [] }) {
           </div>
           <p className="product-carousel__name">{item.name}</p>
           <p className="product-carousel__sub">{item.substancia} {item.presentacion}</p>
-          <h4>{formatPrecio(item.precio)}</h4>
+          <h4>
+            {(() => {
+              const d = getPrecioDescuento(item)
+              return d ? (
+                <>
+                  <span className="precio__old">{formatPrecio(item.precio)}</span>{' '}
+                  <span className="precio__new">{formatPrecio(d)}</span>
+                </>
+              ) : (
+                formatPrecio(item.precio)
+              )
+            })()}
+          </h4>
           <button onClick={() => navigate(`/catalogo/${item._id}`)}>Más Información</button>
         </div>
       ))}

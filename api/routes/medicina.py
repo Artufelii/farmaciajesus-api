@@ -50,6 +50,8 @@ def _serialize(doc):
         'categoria': doc.get('categoria', ''),
         'presentacion': doc.get('presentacion', ''),
         'tipo': doc.get('tipo', ''),
+        'descuento': doc.get('descuento', 0),
+        'precio_descuento': doc.get('precio_descuento', 0),
     }
 
 
@@ -158,3 +160,65 @@ def gestionar_medicina(id):
 
     db.update_one({'_id': obj_id}, {'$set': update})
     return jsonify({'message': 'Medicamento actualizado'})
+
+
+@bp.route('/api/medicinas/<id>/descuento', methods=['POST'])
+@cross_origin()
+@require_admin
+def aplicar_descuento(id):
+    db, cliente, clases, marcas = get_db()
+
+    try:
+        obj_id = ObjectId(id)
+    except (InvalidId, TypeError):
+        return jsonify({'error': 'Id de medicamento inválido'}), 400
+
+    doc = db.find_one({'_id': obj_id})
+    if doc is None:
+        return jsonify({'error': 'Medicamento no encontrado'}), 404
+
+    data = _payload()
+    try:
+        precio = float(doc.get('precio', 0))
+    except (TypeError, ValueError):
+        precio = 0
+
+    descuento = data.get('descuento')
+    precio_descuento = data.get('precio_descuento')
+
+    update = {}
+
+    if descuento is not None:
+        try:
+            descuento = float(descuento)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'El descuento debe ser un número'}), 400
+        if descuento < 0 or descuento > 100:
+            return jsonify({'error': 'El descuento debe estar entre 0 y 100'}), 400
+        if descuento == 0:
+            update = {'descuento': 0, 'precio_descuento': 0}
+        else:
+            update = {
+                'descuento': descuento,
+                'precio_descuento': round(precio * (1 - descuento / 100), 2),
+            }
+    elif precio_descuento is not None:
+        try:
+            nuevo = float(precio_descuento)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'El precio debe ser un número'}), 400
+        if nuevo <= 0:
+            return jsonify({'error': 'El precio debe ser mayor a 0'}), 400
+        if precio and nuevo >= precio:
+            return jsonify({'error': 'El precio con descuento debe ser menor al precio original'}), 400
+        desc = round((1 - nuevo / precio) * 100, 1) if precio else 0
+        update = {'descuento': desc, 'precio_descuento': nuevo}
+    else:
+        return jsonify({'error': 'Envía descuento o precio_descuento'}), 400
+
+    db.update_one({'_id': obj_id}, {'$set': update})
+    return jsonify({
+        'message': 'Descuento actualizado',
+        'descuento': update.get('descuento'),
+        'precio_descuento': update.get('precio_descuento'),
+    })

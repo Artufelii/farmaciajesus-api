@@ -3,15 +3,21 @@ import {
   getMedicinas,
   getClases,
   getMarcas,
+  getMensajes,
   createMedicina,
   updateMedicina,
   deleteMedicina,
   createClase,
   createMarca,
   adminLogin,
+  aplicarDescuento,
+  deleteMensaje,
 } from '../api'
 import MedicinaForm from '../components/MedicinaForm'
+import DescuentoForm from '../components/DescuentoForm'
+import Modal from '../components/Modal'
 import Spinner from '../components/Spinner'
+import { formatPrecio, getPrecioDescuento } from '../utils/precio'
 
 function AdminLogin({ onLogin }) {
   const [password, setPassword] = useState('')
@@ -60,12 +66,15 @@ export default function Admin() {
   const [medicinas, setMedicinas] = useState([])
   const [clases, setClases] = useState([])
   const [marcas, setMarcas] = useState([])
+  const [mensajes, setMensajes] = useState([])
+  const [viewImage, setViewImage] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [editingDiscount, setEditingDiscount] = useState(null)
 
   const [nuevaClase, setNuevaClase] = useState('')
   const [nuevaMarca, setNuevaMarca] = useState('')
@@ -94,10 +103,16 @@ export default function Admin() {
     setLoading(true)
     setError('')
     try {
-      const [med, cls, br] = await Promise.all([getMedicinas(), getClases(), getMarcas()])
+      const [med, cls, br, msg] = await Promise.all([
+        getMedicinas(),
+        getClases(),
+        getMarcas(),
+        getMensajes(),
+      ])
       setMedicinas(med)
       setClases(cls)
       setMarcas(br)
+      setMensajes(msg)
     } catch (e) {
       handleError(e)
     } finally {
@@ -152,6 +167,29 @@ export default function Admin() {
     try {
       await deleteMedicina(med._id)
       notify('Medicina eliminada')
+      await load()
+    } catch (e) {
+      handleError(e)
+    }
+  }
+
+  const handleDiscountSave = async (payload) => {
+    try {
+      await aplicarDescuento(editingDiscount._id, payload)
+      notify('Descuento actualizado')
+      setEditingDiscount(null)
+      await load()
+    } catch (e) {
+      handleError(e)
+      throw e
+    }
+  }
+
+  const handleDeleteMensaje = async (m) => {
+    if (!window.confirm(`¿Eliminar el mensaje de "${m.name}"? Esta acción no se puede deshacer.`)) return
+    try {
+      await deleteMensaje(m._id)
+      notify('Mensaje eliminado')
       await load()
     } catch (e) {
       handleError(e)
@@ -231,6 +269,12 @@ export default function Admin() {
         >
           Marcas
         </button>
+        <button
+          className={tab === 'mensajes' ? 'tabs__tab active' : 'tabs__tab'}
+          onClick={() => setTab('mensajes')}
+        >
+          Mensajes
+        </button>
       </div>
 
       {tab === 'medicinas' && (
@@ -287,7 +331,17 @@ export default function Admin() {
                       <td>{m.name}</td>
                       <td>{m.codigo}</td>
                       <td>
-                        {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(m.precio)}
+                        {(() => {
+                          const d = getPrecioDescuento(m)
+                          return d ? (
+                            <>
+                              <span className="precio__old">{formatPrecio(m.precio)}</span>{' '}
+                              <span className="precio__new">{formatPrecio(d)}</span>
+                            </>
+                          ) : (
+                            formatPrecio(m.precio)
+                          )
+                        })()}
                       </td>
                       <td>{m.marca}</td>
                       <td>{m.categoria}</td>
@@ -295,6 +349,9 @@ export default function Admin() {
                       <td className="table__actions">
                         <button className="btn btn--outline btn--sm" onClick={() => startEdit(m)}>
                           Editar
+                        </button>
+                        <button className="btn btn--outline btn--sm" onClick={() => setEditingDiscount(m)}>
+                          Descuento
                         </button>
                         <button className="btn btn--danger btn--sm" onClick={() => handleDelete(m)}>
                           Eliminar
@@ -360,6 +417,79 @@ export default function Admin() {
           )}
         </section>
       )}
+
+      {tab === 'mensajes' && (
+        <section>
+          <div className="admin-toolbar">
+            <p className="result-count">{mensajes.length} mensaje(s)</p>
+          </div>
+
+          {loading ? (
+            <Spinner />
+          ) : mensajes.length === 0 ? (
+            <p className="empty">No hay mensajes recibidos.</p>
+          ) : (
+            <ul className="chip-list mensajes-list">
+              {mensajes.map((m) => (
+                <li key={m._id} className="mensaje-card">
+                  <div className="mensaje-card__header">
+                    <strong>{m.name}</strong>
+                    <span className="mensaje-card__meta">
+                      {m.mail} · {m.phone}
+                    </span>
+                  </div>
+                  <p className="mensaje-card__body">{m.message}</p>
+                  <div className="mensaje-card__footer">
+                    <button className="btn btn--danger btn--sm" onClick={() => handleDeleteMensaje(m)}>
+                      Eliminar
+                    </button>
+                  </div>
+                  {(m.image0 || m.image1) && (
+                    <div className="mensaje-card__images">
+                      {m.image0 && (
+                        <button
+                          className="mensaje-card__img-btn"
+                          onClick={() => setViewImage(m.image0)}
+                          aria-label="Ver imagen en grande"
+                        >
+                          <img src={m.image0} alt="Receta 1" />
+                        </button>
+                      )}
+                      {m.image1 && (
+                        <button
+                          className="mensaje-card__img-btn"
+                          onClick={() => setViewImage(m.image1)}
+                          aria-label="Ver imagen en grande"
+                        >
+                          <img src={m.image1} alt="Receta 2" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <Modal
+        isOpen={!!viewImage}
+        onClose={() => setViewImage('')}
+        className="modal__children--image"
+      >
+        {viewImage && <img src={viewImage} alt="Receta en grande" className="mensaje-img-preview" />}
+      </Modal>
+
+      <Modal isOpen={!!editingDiscount} onClose={() => setEditingDiscount(null)}>
+        {editingDiscount && (
+          <DescuentoForm
+            product={editingDiscount}
+            onSave={handleDiscountSave}
+            onCancel={() => setEditingDiscount(null)}
+          />
+        )}
+      </Modal>
     </div>
   )
 }

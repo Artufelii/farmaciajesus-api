@@ -658,6 +658,112 @@ img {
   font-weight: 600;
 }
 
+.mensajes-list {
+  flex-direction: column;
+}
+
+.mensaje-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mensaje-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mensaje-card__meta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.mensaje-card__body {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.mensaje-card__images {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.mensaje-card__images img {
+  height: 72px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.mensaje-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.precio__old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.precio__new {
+  color: #dc2626;
+}
+
+.form__hint {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.form__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.descuento-form h3 {
+  margin: 0 0 4px;
+}
+
+.mensaje-card__img-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.mensaje-card__img-btn:hover img {
+  opacity: 0.85;
+}
+
+.modal__children--image {
+  max-width: 720px;
+  width: 92%;
+  padding: 16px;
+}
+
+.mensaje-img-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
 /* Footer */
 .footer {
   background: var(--primary-dark);

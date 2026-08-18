@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getMedicina } from '../api'
 import Spinner from '../components/Spinner'
+import { formatPrecio, getPrecioDescuento } from '../utils/precio'
 
 export default function Producto() {
   const { id } = useParams()
@@ -37,6 +38,8 @@ export default function Producto() {
     )
   }
 
+  const descuento = getPrecioDescuento(product)
+
   return (
     <div className="container section">
       <Link to="/catalogo" className="back-link">
@@ -54,7 +57,14 @@ export default function Producto() {
           <h1 className="detalle__name">{product.name}</h1>
           <p className="detalle__marca">Marca: {product.marca}</p>
           <p className="detalle__precio">
-            {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(product.precio)}
+            {descuento ? (
+              <>
+                <span className="precio__old">{formatPrecio(product.precio)}</span>
+                <span className="precio__new">{formatPrecio(descuento)}</span>
+              </>
+            ) : (
+              formatPrecio(product.precio)
+            )}
           </p>
           <dl className="detalle__datos">
             <dt>Código</dt>
